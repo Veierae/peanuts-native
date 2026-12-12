@@ -1,0 +1,42 @@
+name: Build MHS2 Test APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK 28.2.13676358 and CMake
+        run: |
+          sdkmanager "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build ondevice stage
+        run: |
+          chmod +x android/ondevice/build.sh
+          android/ondevice/build.sh "$RUNNER_TEMP/stage-work"
+
+      - name: Build MHS2 Test APK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/app/local.properties
+          cd android/app
+          chmod +x gradlew
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/stage-work/stage" -PnxGames=0100E21011446000 -PnxApp=mhs2 apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nxnative-android-mhs2
+          path: android/app/out/nxnative-android-mhs2.apk
