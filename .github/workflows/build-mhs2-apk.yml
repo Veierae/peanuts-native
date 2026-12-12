@@ -21,14 +21,6 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build ondevice stage
-        run: |
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
-          sed -i 's/\r$//' android/ondevice/build.sh
-          chmod +x android/ondevice/build.sh
-          bash android/ondevice/build.sh "$RUNNER_TEMP/stage-work"
-
       - name: Build MHS2 Test APK
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
@@ -37,7 +29,7 @@ jobs:
           cd android/app
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/stage-work/stage" -PnxGames=0100E21011446000 -PnxApp=mhs2 apk
+          ./gradlew -PnxPackEngine=fake -PnxGames=0100E21011446000 -PnxApp=mhs2 apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
