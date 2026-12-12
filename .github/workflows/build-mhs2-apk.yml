@@ -22,14 +22,19 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build ondevice stage
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
         run: |
+          sed -i 's/\r$//' android/ondevice/build.sh
           chmod +x android/ondevice/build.sh
-          android/ondevice/build.sh "$RUNNER_TEMP/stage-work"
+          bash android/ondevice/build.sh "$RUNNER_TEMP/stage-work"
 
       - name: Build MHS2 Test APK
         run: |
           echo "sdk.dir=$ANDROID_HOME" > android/app/local.properties
           cd android/app
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
           ./gradlew -PnxPackStage="$RUNNER_TEMP/stage-work/stage" -PnxGames=0100E21011446000 -PnxApp=mhs2 apk
 
