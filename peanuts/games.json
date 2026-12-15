@@ -200,7 +200,8 @@
     "010047000E9AA000",
     "0100E21011446000",
     "0100AE0003424000",
-    "010026800E304000"
+    "010026800E304000",
+    "01000AF015596000"
   ],
   "games": [
     {
@@ -3111,6 +3112,26 @@
       "aka": [],
       "profile": "dm/games/010021A0197BA000/game.tsv",
       "note": "dm/games/010021A0197BA000/README.md"
+    },
+    {
+      "title_id": "01000AF015596000",
+      "name": "Pocky & Rocky Reshrined",
+      "profile_name": "Pocky & Rocky Reshrined",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "no",
+      "package": "v65536",
+      "companion": null,
+      "since": "Veierae",
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/01000AF015596000/game.tsv",
+      "note": null
     },
     {
       "title_id": "0100000011D90000",

@@ -6,7 +6,7 @@ on:
       title_ids:
         description: Comma-separated Title IDs
         required: true
-        default: 0100E21011446000,0100AE0003424000,010026800E304000
+        default: 0100E21011446000,0100AE0003424000,010026800E304000,01000AF015596000
       app_name:
         description: APK package suffix
         required: true
