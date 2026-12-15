@@ -259,6 +259,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Rhythm Heaven Groove](0100D9F01D474000/README.md) | `0100D9F01D474000` | 1.0.0 (base) | 21.4.0 | Nintendo's own 2D engine | NVN |
 | [ROMANCE OF THE THREE KINGDOMS 8 REMAKE](0100C2A01A730000/README.md) | `0100C2A01A730000` | 1.1.3 | 17.5.3 | Koei Tecmo's KTGL | NVN |
 | [Sea of Stars](01008C0016544000/README.md) | `01008C0016544000` | 1.0.45861 / 2.0.59001 / 3.0.60151 | 16.2.0 | Unity 2021.3.25f1 IL2CPP | NVN <!-- PEANUTS: added v0 and v983040 --> |
+| [Shantae: Half-Genie Hero](0100AE0003424000/README.md) | `0100AE0003424000` | 1.0.5 | 1.4.0 | WayForward's engine | NVN |
 | [SHIN MEGAMI TENSEI V: Vengeance](010069C01AB82000/README.md) | `010069C01AB82000` | 1.0.3 | 15.3.2 | Unreal Engine 4.27 | NVN |
 | [Silver Pines](0100D5B026844000/README.md) | `0100D5B026844000` | 1.0.0 (base) | 21.4.7 | Unity 6000.3.15f1 IL2CPP | NVN |
 | [SONIC X SHADOW GENERATIONS](01005EA01C0FC000/README.md) | `01005EA01C0FC000` | 1.1.0 | 17.5.3 | Hedgehog Engine 2, CRIWARE | NVN |
@@ -295,6 +296,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Super Mario Party Jamboree](0100965017338000/README.md) | `0100965017338000` | 2.3.0 | 17.5.9 | NintendoWare Bezel Engine 2.9 | NVN |
 | [Super Mario RPG](0100BC0018138000/README.md) | `0100BC0018138000` | 1.0.1 | 14.3.1 | Unity 2021.3.15f1 IL2CPP, CRIWARE | NVN <!-- PEANUTS: nxnative's profile, taken as it is --> |
 | [Super Monkey Ball Banana Rumble](010031F019294000/README.md) | `010031F019294000` | 2.20 | 17.5.8 | Unity 2022.3.30f1 IL2CPP, CRIWARE, FMOD | NVN |
+| [SUPER ROBOT WARS X](010026800E304000/README.md) | `010026800E304000` | 1.0.1 | 6.4.2 | Bandai Namco engine, CRIWARE | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [SUPER ROBOT WARS Y](010063301BD50000/README.md) | `010063301BD50000` | 1.4.1 | 18.3.5 | Unity 2022.3.44f1 IL2CPP, CRIWARE | NVN |
 | [Super Smash Bros. Ultimate](01006A800016E000/README.md) | `01006A800016E000` | 13.0.5 | 8.2.1 | Bandai Namco / Sora's engine | NVN |
 | [Taiko Risshiden V DX](0100346017304000/README.md) | `0100346017304000` | 1.1.1 | 12.3.3 | Koei Tecmo's KTGL | NVN |

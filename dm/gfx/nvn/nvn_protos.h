@@ -743,3 +743,4 @@ typedef void (*NVNT_nvnCommandBufferSignalEvent)(NVNcommandBuffer*, const NVNeve
 //   nvnCommandBufferConvertCooperativeVectorMatrix
 //   nvnDeviceGetCooperativeVectorMatrixSize
 //   nvnDeviceConvertCooperativeVectorMatrix
+//   nvnDeviceWaitForError

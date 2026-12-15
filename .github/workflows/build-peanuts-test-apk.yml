@@ -1,0 +1,66 @@
+name: Build Peanuts Custom APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      title_ids:
+        description: Comma-separated Title IDs
+        required: true
+        default: 0100E21011446000,0100AE0003424000,010026800E304000
+      app_name:
+        description: APK package suffix
+        required: true
+        default: custom
+      app_label:
+        description: Android launcher app name
+        required: true
+        default: Peanuts Custom
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Linux build dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh ninja-build
+      - name: Install NDK 28.2.13676358 and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1" "platforms;android-35" "build-tools;35.0.0"
+      - name: Restore Persistent Signing Keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.PEANUTS_DEBUG_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "PEANUTS_DEBUG_KEYSTORE_B64 secret is missing"; exit 1; }
+          mkdir -p "$HOME/.android"
+          printf %s "$KEYSTORE_B64" | tr -d "\r\n " | base64 -d > "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android > /dev/null
+      - name: Build Native On-Device NSP Packer Stage
+        run: |
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          zsh android/ondevice/build.sh "$RUNNER_TEMP/pack-work" all
+      - name: Build Unified Peanuts Custom APK
+        run: |
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          echo "sdk.dir=$ANDROID_HOME" > android/app/local.properties
+          cd android/app
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxApp=peanuts -PnxAppId="${{ github.event.inputs.app_name }}" -PnxLabel="${{ github.event.inputs.app_label }}" apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nxnative-android-${{ github.event.inputs.app_name }}
+          path: android/app/out/*.apk

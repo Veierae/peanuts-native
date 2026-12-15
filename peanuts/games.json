@@ -198,7 +198,9 @@
     "0100E870163CA000",
     "01007B102141A000",
     "010047000E9AA000",
-    "0100E21011446000"
+    "0100E21011446000",
+    "0100AE0003424000",
+    "010026800E304000"
   ],
   "games": [
     {
@@ -3489,6 +3491,26 @@
       "note": "dm/games/01008C0016544000/README.md"
     },
     {
+      "title_id": "0100AE0003424000",
+      "name": "Shantae: Half-Genie Hero",
+      "profile_name": "Shantae: Half-Genie Hero",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.0.5"
+        }
+      ],
+      "readme_update": "no",
+      "package": "v327680",
+      "companion": null,
+      "since": "Veierae",
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/0100AE0003424000/game.tsv",
+      "note": "dm/games/0100AE0003424000/README.md"
+    },
+    {
       "title_id": "010069C01AB82000",
       "name": "SHIN MEGAMI TENSEI V: Vengeance",
       "profile_name": "SHIN MEGAMI TENSEI V: Vengeance",
@@ -3824,6 +3846,26 @@
       "aka": [],
       "profile": "dm/games/0100BC0018138000/game.tsv",
       "note": "dm/games/0100BC0018138000/README.md"
+    },
+    {
+      "title_id": "010026800E304000",
+      "name": "Super Robot Wars X",
+      "profile_name": "SUPER ROBOT WARS X",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "no",
+      "package": "v65536",
+      "companion": null,
+      "since": "Veierae",
+      "contributors": [],
+      "aka": [],
+      "profile": "dm/games/010026800E304000/game.tsv",
+      "note": "dm/games/010026800E304000/README.md"
     },
     {
       "title_id": "01006A800016E000",

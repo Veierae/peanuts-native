@@ -1009,3 +1009,7 @@ HLE_FORCE("_ZN5movie7Decoder24ReleaseOutputBufferIndexEi", "movie decoder: relea
     return 0;
 }
 HLE_FORCE("_ZN5movie7Decoder12GetLastErrorEv", "movie decoder: last error (none)", int, h_movie_LastErr, void **self) { (void)self; return 0; }
+// Stagefright HeapObject::operator new/delete: in SDK 1.4.0, subsdk0 exports these backed by nv::SetGraphicsAllocator
+// (which hle_nv.c takes over), so subsdk3 movie::Extractor gets NULL when allocating AMessage/RefBase objects.
+HLE_FORCE("_ZN7android10HeapObjectnwEm", "Stagefright HeapObject operator new: host allocation", void *, h_movie_HeapObjNew, size_t n) { return calloc(1, n ? n : 1); }
+HLE_FORCE("_ZN7android10HeapObjectdlEPv", "Stagefright HeapObject operator delete: host free", void, h_movie_HeapObjDel, void *p) { free(p); }
