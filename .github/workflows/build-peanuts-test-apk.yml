@@ -49,7 +49,7 @@ jobs:
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
-          zsh android/ondevice/build.sh "$RUNNER_TEMP/pack-work" all
+          zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/pack-work" all
       - name: Build Unified Peanuts Custom APK
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
@@ -58,7 +58,7 @@ jobs:
           cd android/app
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxApp=peanuts -PnxAppId="${{ github.event.inputs.app_name }}" -PnxLabel="${{ github.event.inputs.app_label }}" apk
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxApp=peanuts -PnxAppId="$(printf %s "${{ github.event.inputs.app_name }}" | tr '[:upper:]' '[:lower:]')" -PnxLabel="${{ github.event.inputs.app_label }}" apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
