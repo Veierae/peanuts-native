@@ -36,3 +36,8 @@ sys_resource	0x1000000
 # ---- Shader split ----
 shader_groups	/Data/=data
 shader_note	Ori and the Blind Forest: Definitive Edition shaders (Unity Shader objects)
+# ---- Frame rate ----
+present_interval	display
+fps_limit	60
+fps_limit_max	60
+fps_limit_min	30
