@@ -6,7 +6,7 @@ on:
       title_ids:
         description: Comma-separated Title IDs
         required: true
-        default: 0100E21011446000,0100AE0003424000,010026800E304000,01000AF015596000,010061D00DB74000,01000AF015596000
+        default: 0100E21011446000,0100AE0003424000,010026800E304000,01000AF015596000,010061D00DB74000
       app_name:
         description: APK package suffix
         required: true
@@ -58,7 +58,7 @@ jobs:
           cd android/app
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxApp=peanuts -PnxAppId="$(printf %s "${{ github.event.inputs.app_name }}" | tr '[:upper:]' '[:lower:]')" -PnxLabel="${{ github.event.inputs.app_label }}" apk
+          ./gradlew -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxVersionCode=$((200100 + GITHUB_RUN_NUMBER)) -PnxApp=peanuts -PnxAppId="$(printf %s "${{ github.event.inputs.app_name }}" | tr '[:upper:]' '[:lower:]')" -PnxLabel="${{ github.event.inputs.app_label }}" apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
