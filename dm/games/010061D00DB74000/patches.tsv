@@ -1,0 +1,5 @@
+format	1
+# Ori and the Blind Forest: Definitive Edition (010061D00DB74000) 1.0.2 (v131072) main: hold Application.backgroundLoadingPriority at ThreadPriority.High (4)
+# Unity default BelowNormal (1) allocates 2 ms per frame for async scene loading, stalling load screens when capped at 30 fps. Forcing w19 = 4 in UnityEngine.Application::set_backgroundLoadingPriority (main+0x18fd0ec) keeps full-speed loading at any frame cap.
+cut	9c4f2a47916b6a5478548adc62a3a87c	0x18fd0ec	f303002a	93008052	Application.set_backgroundLoadingPriority wrapper: argument mov w19,w0 -> mov w19,#4 (ThreadPriority.High)
+binding	what=Unity Application.backgroundLoadingPriority held at High (4)	now=build	goal=engine	purpose=runtime	why=an IL2CPP player registers the setter by its icall name, so the place can be found in any Unity game

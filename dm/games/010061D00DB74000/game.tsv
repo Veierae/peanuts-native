@@ -38,6 +38,6 @@ shader_groups	/Data/=data
 shader_note	Ori and the Blind Forest: Definitive Edition shaders (Unity Shader objects)
 # ---- Frame rate ----
 present_interval	display
-fps_limit	60
-fps_limit_max	60
-fps_limit_min	30
+fps_lock	9c4f2a47916b6a5478548adc62a3a87c	fps_i32	@0x3d26488	1	0	Unity targetFrameRate
+fps_lock	9c4f2a47916b6a5478548adc62a3a87c	vsyncs_i32	0x41410d8/0x30/0x68	1	0	Unity vSyncCount (quality level 0)
+fps_lock	9c4f2a47916b6a5478548adc62a3a87c	secs_f32	0x41410b8/0xf8	1	0	Unity maximumDeltaTime
