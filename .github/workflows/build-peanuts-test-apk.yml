@@ -55,6 +55,18 @@ jobs:
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
           echo "sdk.dir=$ANDROID_HOME" > android/app/local.properties
+          mkdir -p "$HOME/.gradle"
+          cat > "$HOME/.gradle/init.gradle" << 'EOF'
+          gradle.settingsEvaluated { settings ->
+            [settings.pluginManagement.repositories, settings.dependencyResolutionManagement.repositories].each { repos ->
+              repos.all { repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                  repo.url = uri("https://googleapis.com")
+                }
+              }
+            }
+          }
+          EOF
           cd android/app
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
