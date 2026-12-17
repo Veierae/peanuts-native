@@ -70,7 +70,7 @@ jobs:
           cd android/app
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxVersionCode=$((200100 + GITHUB_RUN_NUMBER)) -PnxApp=peanuts -PnxAppId="$(printf %s "${{ github.event.inputs.app_name }}" | tr '[:upper:]' '[:lower:]')" -PnxLabel="${{ github.event.inputs.app_label }}" apk
+          ./gradlew -Pandroid.injected.signing.store.file="$HOME/.android/debug.keystore" -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxVersionCode=$((200100 + GITHUB_RUN_NUMBER)) -PnxApp=peanuts -PnxAppId="$(printf %s "${{ github.event.inputs.app_name }}" | tr '[:upper:]' '[:lower:]')" -PnxLabel="${{ github.event.inputs.app_label }}" apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
