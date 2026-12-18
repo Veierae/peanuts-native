@@ -44,7 +44,7 @@ jobs:
           test -n "$KEYSTORE_B64" || { echo "PEANUTS_DEBUG_KEYSTORE_B64 secret is missing"; exit 1; }
           mkdir -p "$HOME/.android"
           printf %s "$KEYSTORE_B64" | tr -d "\r\n " | base64 -d > "$HOME/.android/debug.keystore"
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android > /dev/null
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey > /dev/null
       - name: Build Native On-Device NSP Packer Stage
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
@@ -70,7 +70,8 @@ jobs:
           cd android/app
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew -Pandroid.injected.signing.store.file="$HOME/.android/debug.keystore" -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxVersionCode=$((200100 + GITHUB_RUN_NUMBER)) -PnxApp=peanuts -PnxAppId="$(printf %s "${{ github.event.inputs.app_name }}" | tr '[:upper:]' '[:lower:]')" -PnxLabel="${{ github.event.inputs.app_label }}" apk
+          NX_SIGN_STORE="$HOME/.android/debug.keystore" NX_SIGN_ALIAS=androiddebugkey NX_SIGN_PASS=android ./gradlew -PnxPackStage="$RUNNER_TEMP/pack-work/stage" -PnxGames="${{ github.event.inputs.title_ids }}" -PnxVersionCode=$((200100 + GITHUB_RUN_NUMBER)) -PnxApp=peanuts -PnxAppId="$(printf %s "${{ github.event.inputs.app_name }}" | tr '[:upper:]' '[:lower:]')" -PnxLabel="${{ github.event.inputs.app_label }}" apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs out/*.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
