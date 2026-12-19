@@ -460,3 +460,11 @@ For a replaced DSP renderer the size query keeps the service's work-buffer contr
 - **Cause:** SDK 22 added `nn::audio::ListVirtualInputDevices` and related virtual device query hooks (`auddmg:u`), which were unhandled.
 - **Fix:** implement `ListVirtualInputDevices` (returning 0 devices) and `GetVirtualInputDeviceProperties` (`RES_FAIL`), along with input stream hooks in `engine/host/hle_audio.c`.
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../games/0400486024DEC000/README.md).
+
+### `NintendoSDK_movie` (`subsdk*`) `opus_decode` taken for the game's own `libopus`
+
+- **Symptom:** `SIGSEGV, write of 0` on a sound-effect decoder thread (`SE Thread`) inside `subsdk0` (`subsdk0+0x1df43c`, `lr=subsdk0+0x1df2ac`) under `nn::codec::DecodeOpusInterleavedWithHardware`, immediately in 720p Handheld (`DM_OPMODE=0`) or during extended play in 1080p Docked.
+- **Cause:** `popus_game()` in `engine/host/hle_codec.c` only excluded `sdk` when checking for an exported `opus_decode`, so `NintendoSDK_movie` loaded in `subsdk0` was treated as a game-bundled `libopus` (`codec: hardware Opus decoder through the game's own libopus (opus_decode exported by subsdk0)`). `NintendoSDK_movie`'s internal `opus_decode` is not re-entrant across concurrent `SE Thread` decoders.
+- **Fix:** `popus_game()` excludes `subsdk*` alongside `sdk`, so `HardwareOpusDecoder` routes through the SDK's software `OpusDecoder` (`nncodecLibopus_*`); `DM_OPUS_SDK=1` remains available as an override.
+- **Found on:** Ys Memoire: The Oath in Felghana (`0100F4001E3A0000`, SDK 15.3.2, `NintendoSDK_movie` in `subsdk0`).
+- **Check:** `t_opus_hw` (`plain_case("subsdk0")`).

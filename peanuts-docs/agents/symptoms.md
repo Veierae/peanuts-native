@@ -549,6 +549,7 @@ One line per symptom in the [subsystem references](../reference/): what you see 
 - a game that steps its world by the time that passed sounds up to 0.4 s ahead of the picture whenever the device presents fewer frames than the game's rate, with underruns each time the lead starts over; the log's `the sound follows the game's pace` lines show a pace well under 1 and a tempo at 0.99. → [Sound ahead of the picture in a game that steps by measured time](../reference/audio.md#sound-ahead-of-the-picture-in-a-game-that-steps-by-measured-time)
 - `peanuts: the sound follows the game's pace: game 0.500 of real time ... sound +300 ms ahead` during 30 fps caps or FPSLocker cutscene drops. → [Audio pace drift under a frame cap](../reference/audio.md#audio-pace-drift-under-a-frame-cap)
 - abort at boot in SDK 22's audio input subsystem when listing virtual audio input devices. → [No virtual audio input devices (SDK 22)](../reference/audio.md#no-virtual-audio-input-devices-sdk-22)
+- `SIGSEGV, write of 0` on a sound-effect decoder thread (`SE Thread`) inside `subsdk0` (`subsdk0+0x1df43c`, `lr=subsdk0+0x1df2ac`) under `nn::codec::DecodeOpusInterleavedWithHardware`, immediately in 720p Handheld (`DM_OPMODE=0`) or during extended play in 1080p Docked. → [`NintendoSDK_movie` (`subsdk*`) `opus_decode` taken for the game's own `libopus`](../reference/audio.md#nintendosdk_movie-subsdk-opus_decode-taken-for-the-games-own-libopus)
 
 ## Frame rate
 

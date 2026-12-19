@@ -63,7 +63,7 @@ static void plain_case(const char *mod) {
         static uint8_t d1[0x40], d3[0x40], d44[0x40], work[0x200];
         int16_t pcm[960 * 2]; size_t used = 0; int samples = 0; uint8_t pkt[8 + 16] = {0, 0, 0, 16};
         int r = h_codec_HwOpusInit(d1, 48000, 2, work, sizeof work, 0);
-        if (!strcmp(mod, "sdk")) {
+        if (!strcmp(mod, "sdk") || !strncmp(mod, "subsdk", 6)) {
             soft_state *st = objmap_get(d1);
             CHECK(!popus_on() && r == 0 && st && st->work0 == work, "plain opus_* of the sdk itself: the sdk's software OpusDecoder decodes");
         } else {
@@ -99,7 +99,7 @@ void *guest_sym(const char *name) {
 }
 
 int main(void) {
-    plain_case("sdk"); plain_case("main");   // first, before this process's popus_on decides
+    plain_case("sdk"); plain_case("subsdk0"); plain_case("main");   // first, before this process's popus_on decides
     // The older interface (Ocarina of Time imports only it): Reset and Finalize reach the software state
     static uint8_t game_dec[0x40], work[0x200];
     size_t ws = h_codec_HwOpusWorkSize(48000, 2, 0);
