@@ -1005,3 +1005,5 @@ HLE_FORCE("_ZN5movie7Decoder24ReleaseOutputBufferIndexEi", "movie decoder: relea
     return 0;
 }
 HLE_FORCE("_ZN5movie7Decoder12GetLastErrorEv", "movie decoder: last error (none)", int, h_movie_LastErr, void **self) { (void)self; return 0; }
+HLE_FORCE("_ZN7android10HeapObjectnwEm", "Stagefright HeapObject operator new: host allocation", void *, h_movie_HeapObjNew, size_t n) { return calloc(1, n ? n : 1); }
+HLE_FORCE("_ZN7android10HeapObjectdlEPv", "Stagefright HeapObject operator delete: host free", void, h_movie_HeapObjDel, void *p) { free(p); }
