@@ -1,0 +1,5 @@
+format	1
+# Ys X: Nordics (0100BAC01E57E000) 1.0.3 (v196608), main c55f6b8aefa54324c8e3debe0912c57c.
+# 60 fps / 40 fps variant: drop the 1 / Framework+0x34 floor in fdk::Framework frame step (main+0x8679a0) so game clock = real time.
+variant_cut	60	c55f6b8aefa54324c8e3debe0912c57c	0x8679a0	414c201e	0140201e	fdk::Framework frame step: fcsel s1, s2, s0, mi -> fmov s1, s0
+binding	what=Ys X: Nordics 60 fps variant (fdk::Framework frame step without 1 / target-rate floor)	now=build	goal=game	purpose=frame rate	why=the frame step is fdk engine code; a function-matched rule could carry it to other builds	blocked=only main 1.0.3 is at hand

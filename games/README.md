@@ -348,6 +348,7 @@ One row per profile; the notes are each profile's `README.md`. The table is writ
 | [Yoshi's Crafted World](01006000040C2000/README.md) | `01006000040C2000` | 1.0.1 | 4.4.1 | Unreal Engine 4.18 era (Good-Feel) | NVN |
 | [Ys Memoire: The Oath in Felghana](0100F4001E3A0000/README.md) | `0100F4001E3A0000` | 1.0.1 | 15.3.2 | Nihon Falcom | NVN |
 | [Ys VIII: Lacrimosa of DANA](01007F200B0C0000/README.md) | `01007F200B0C0000` | 1.0.2 | 4.5.0 | Nihon Falcom | NVN |
+| [Ys X: Nordics](0100BAC01E57E000/README.md) | `0100BAC01E57E000` | 1.0.3 | 17.5.8 | fdk | NVN |
 
 <!-- end of games table -->
 ## Keys
