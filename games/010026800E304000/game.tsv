@@ -22,8 +22,12 @@ romfs_marker	data/btlc/wp00.cpk
 zip_store	.awb:.bntx:.cpk:.rgba:.usm
 
 # ---- Memory ----
-# measured on Android (Retroid Pocket 6): 2.00 GB StandardAllocator heap inside 2.25 GB region, ~1.0 GB resident footprint\nmem_reserve	0xc0000000
-# measured: 256 MB alias region\nmem_alias	0x10000000
+# measured on Android (Retroid Pocket 6): 2.00 GB StandardAllocator heap inside 2.25 GB region, ~1.0 GB resident footprint
+mem_reserve	0xc0000000
+# measured: 256 MB alias region
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0x90000000
 # the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
 sys_resource	0x0
 # the NPDM declares a 39-bit address space: the Switch's 64 GB alias region, reserved without commit
