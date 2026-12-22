@@ -60,7 +60,19 @@ class Wiring(unittest.TestCase):
     def test_view_keeps_a_game_layout_in_its_own_pref(self):
         t = VIEW.read_text(encoding='utf-8')
         self.assertIn('void setGame(String titleId) { gameKey = GameLayouts.key(titleId);', t)
-        self.assertIn('prefs().edit().putString(gameKey, game.write()).commit()', t)
+        self.assertIn('prefs().edit().putString(gameKey, game.write()).putString(KitLayouts.choiceKey(titleId), KitLayouts.OWN).commit();', t)
+        # a build kit's layouts (KitLayouts): the game draws the player's choice, and an edit of a kit layout goes into a copy, the player's own
+        self.assertIn('game = gameKey == null ? null : chosenDoc();', t)
+        self.assertIn('game = GameLayouts.with(ownBase(), prof, cs);', t)
+        self.assertIn('Presets.Set s = Presets.saveAs(presets(), game, game.name);', t)
+        self.assertIn('|| gameKey != null && !choiceNow().equals(choiceRead));', t)
+        page = (VIEW.parent / 'TouchPage.java').read_text(encoding='utf-8')
+        self.assertIn('List<ControlsDoc> layouts = KitLayouts.collect(games, id);', page)
+        self.assertIn('KitLayouts.install(p.getAll(), id, kitName, layouts)', page)
+        self.assertNotIn('ux/controls.pnc"', page)   # every ux/*.pnc, never the game's own layout
+        settings = (VIEW.parent / 'GameSettings.java').read_text(encoding='utf-8')
+        self.assertIn('if (dev.peanuts.touch.KitLayouts.offered(touch, id))', settings)
+        self.assertIn('p.edit().putString(dev.peanuts.touch.KitLayouts.choiceKey(g.titleId), choices.get(w)).commit();', settings)
         self.assertIn('if (forGame && gameKey != null) saveGame(editor.controls()); else saveScreen(editor.controls());', t)
         self.assertIn('controls.setGame(titleId());', (VIEW.parent / 'GameActivity.java').read_text(encoding='utf-8'))
         # Settings' editor edits the layout for all games; opened from a game's page (its title ID) that game's own layout
@@ -98,6 +110,22 @@ class Wiring(unittest.TestCase):
         # there, Try (the first button without a game) lights the controls instead of moving them; a game keeps This game / All games there
         self.assertIn('String label = k != T_SCOPE ? TOOL[k] : !host ? "Try" : forGame ? "This game" : "All games";', t)
         self.assertIn('if (trying) {   // Try:', t)
+        # Try and the preview take the game's own path (play) to the host's touch code (input_map.c in libpntouch.so), not a hit test of their own
+        self.assertIn('return play(e);', t.split('if (trying) {   // Try:')[1][:400])
+        self.assertIn('else if (tried != null) tried.touch(action, id, x, y, size);', t)
+        self.assertNotIn('void light(', t)
+        cmake = (ROOT / 'app/src/main/cpp/CMakeLists.txt').read_text(encoding='utf-8')
+        self.assertIn('add_library(pntouch SHARED touch_try.c ${CMAKE_CURRENT_SOURCE_DIR}/../../../../engine/host/android/input_map.c)', cmake)
+        self.assertEqual((ROOT / 'app/build.gradle').read_text(encoding='utf-8').count("['nximport', 'pntouch']"), 2)   # both ways the app links its hosts
+
+    def test_the_default_grows_on_a_large_screen_only_untouched(self):
+        t = VIEW.read_text(encoding='utf-8')
+        # only the default takes the screen's size; a placed layout is drawn at the sizes in it, and a player who set Size before keeps it
+        self.assertEqual(t.count('Defaults.controls('), 1)
+        self.assertIn('if (!p.contains("large_size")) p.edit().putBoolean("large_size", !ControllerSettings.sized(p.getAll().keySet())).commit();', t)
+        self.assertIn('return roomy ? Defaults.size(w / unit(), h / unit()) : 1f;', t)
+        self.assertIn('.putBoolean("large_size", true);', (VIEW.parent / 'TouchPage.java').read_text(encoding='utf-8'))   # Reset the controls
+
     def test_pnc_keeps_and_nearest_screen(self):
         t = VIEW.read_text(encoding='utf-8')
         page = (VIEW.parent / 'TouchPage.java').read_text(encoding='utf-8')
@@ -120,7 +148,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('usePresets(Presets.use(s, names.get(k - 1)));', t)
         self.assertIn('.setNeutralButton("Save as…", (d, w) -> saveAsDialog())', t)
         # the one in use stays the game's own layout (every reader unchanged), the others in presets@<title ID>
-        self.assertIn('(s.active == null ? e.remove(gameKey) : e.putString(gameKey, s.active.write())).commit();', t)
+        self.assertIn('(s.active == null ? e.remove(gameKey) : e.putString(gameKey, s.active.write())).putString(KitLayouts.choiceKey(titleId), KitLayouts.OWN).commit();', t)
         self.assertIn('(others == null ? e.remove(Presets.key(titleId)) : e.putString(Presets.key(titleId), others)).commit();', t)
 
     def test_auto_touch_after_a_controller(self):
@@ -163,7 +191,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('row("picture", "Editor background", backdropLabel(), v -> backdrop())', page)
         # a .pnc carries the player's own background picture; one that does not decode on import leaves the last game played
         self.assertIn('Pnc.collect(all, p, Skins.root(this), new File(EditorBackdrop.dir(this), "own.jpg"))', page)
-        self.assertIn('if (b.backdrop != null && !EditorBackdrop.own(this, b.backdrop) && EditorBackdrop.OWN.equals(edits.get(EditorBackdrop.PREF)))', page)
+        self.assertIn('if (b.backdrop != null && !EditorBackdrop.own(c, b.backdrop) && EditorBackdrop.OWN.equals(edits.get(EditorBackdrop.PREF)))', page)
 
     def test_look_and_colours(self):
         t = VIEW.read_text(encoding='utf-8')
@@ -174,7 +202,15 @@ class Wiring(unittest.TestCase):
         self.assertIn('case 7: lookDialog(s); break;', t)
         # the Look sheet leaves the game clear (no blur or dim behind it), so the slider's opacity is seen on the control while it moves
         self.assertIn('lp.setBlurBehindRadius(0);', t)
-        self.assertIn('"Buttons", "Colors", "Top"', t)
+        self.assertIn('"Buttons", "Colors", "Reset", "Done"', t)
+        # the picture's place is no part of the layout editor: Settings › Screens and the in-game Picture rows open the same view with only the picture to move,
+        # and a layout's Reset leaves it where it is
+        # a control under the editor's top bar can be dragged out from under it; a tap there stays the bar's button (#3320)
+        self.assertIn('else if (toolHeld >= 0 && !moved) { if (up) toolTap(toolHeld); }', t)
+        self.assertIn('if (placing) return placeTouch(e);', t)
+        self.assertIn('move.setOnClickListener(v -> startPlacePicture());', t)
+        self.assertNotIn('savePicture()', t.split('private void resetLayout()')[1].split('\n    }')[0])
+        self.assertIn('TouchEditor.openPicture(this)', (VIEW.parent / 'MainActivity.java').read_text(encoding='utf-8'))
         self.assertIn('else if (k == T_COLORS) colorsDialog();', t)
         self.assertNotIn('Color.argb(alpha(0.35f), 0, 0, 0)', t)   # the fill before is gone
         colors = (VIEW.parent / 'TouchColors.java').read_text(encoding='utf-8')
@@ -286,7 +322,7 @@ class TouchJvm(unittest.TestCase):
             src = [str(p) for p in sorted(TOUCH.glob('*.java'))] + [str(JSON)] + [str(p) for p in sorted(TESTS.glob('*.java'))]
             c = subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', d, *src], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)
-            for name, args in (('ControlsDocJvmTest', []), ('LegacyLayoutJvmTest', [str(SNAPSHOTS)]), ('EditorModelJvmTest', []), ('ControllerSettingsJvmTest', []), ('GameLayoutsJvmTest', []), ('ColorsJvmTest', []), ('AutoHideJvmTest', []), ('OverlayImportJvmTest', []), ('Armsx2ImportJvmTest', []), ('PncJvmTest', []), ('PncRoundTripJvmTest', []), ('PresetsJvmTest', []), ('SkinZipJvmTest', [])):
+            for name, args in (('ControlsDocJvmTest', []), ('LegacyLayoutJvmTest', [str(SNAPSHOTS)]), ('EditorModelJvmTest', []), ('ControllerSettingsJvmTest', []), ('GameLayoutsJvmTest', []), ('ColorsJvmTest', []), ('AutoHideJvmTest', []), ('OverlayImportJvmTest', []), ('Armsx2ImportJvmTest', []), ('PncJvmTest', []), ('PncRoundTripJvmTest', []), ('PresetsJvmTest', []), ('KitLayoutsJvmTest', []), ('SkinZipJvmTest', [])):
                 with self.subTest(name):
                     r = subprocess.run(['java', '-cp', d, 'dev.peanuts.touch.' + name, *args], capture_output=True, text=True)
                     self.assertEqual(r.returncode, 0, r.stderr)

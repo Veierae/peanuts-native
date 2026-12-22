@@ -45,6 +45,7 @@ public final class GameHelp {
         m.put("Rumble", "Lets this game rumble the controller, or the phone when no controller is connected.");
         m.put("Button mapping", "Which button of your controller presses which Switch button, for this game. Default follows Settings.");
         m.put("On-screen controller", "The touch buttons for this game: its own Show, Size, sticks and layout. What is not set here follows Settings.");
+        m.put("Controller layout", "Which touch layout this game uses: the one for all games, your own for it, or one its build kit brought. A kit's layout is never changed; editing it makes it yours.");
         m.put("Motion sensitivity", "How far the phone's gyro turns the aim. From the next start.");
         m.put("amiibo", "Lets this game find your amiibo on Peanuts' own stand. Off, it finds none, as before. Default follows Settings › Users › amiibo. From the next start.");
         // Companion
@@ -66,6 +67,7 @@ public final class GameHelp {
         m.put("Add to home screen", "A shortcut on the phone's home screen that starts this game.");
         // Help
         m.put("Played", "The time you played this game in this app, counted only while it runs.");
+        m.put("Try again", "Your report about this game is marked fixed in the version you have: play it, then say Fixed or Still broken.");
         m.put("Share log…", "Sends the newest log of a run or a build of this game, for a bug report.");
         m.put("Share log", "Sends the newest log of a run of this game, for a bug report.");
         m.put("Share build log", "Sends the logs of this game's build in one .zip, for a bug report.");
@@ -85,7 +87,7 @@ public final class GameHelp {
     /** Rows that do something (a backup, a build, a share), whose value line says what they do rather than how they are set: the second screen shows no "Now" for them */
     private static final java.util.Set<String> ACTIONS = new java.util.HashSet<>(java.util.Arrays.asList(
             "Back up saves", "Restore saves", "Import save", "Copy to another user", "Delete save data", "Prepare again", "Preparing",
-            "Export pack…", "Import pack…", "Install from file", "Folders", "Add to home screen", "Share log…", "Share log", "Share build log"));
+            "Export pack…", "Import pack…", "Install from file", "Folders", "Add to home screen", "Try again", "Share log…", "Share log", "Share build log"));
 
     /** Whether the row does something rather than hold a setting */
     public static boolean action(String title) { return title != null && ACTIONS.contains(title.trim()); }

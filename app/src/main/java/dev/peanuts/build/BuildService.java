@@ -272,7 +272,7 @@ public final class BuildService extends Service {
         else if (q.held() && q.next() != null) nm.notify(NOTE + 1, pausedNote(q));
         else if (last != null && !timedOut) {
             int total = q.total();
-            if (total <= 1) nm.notify(NOTE + 1, done(lastOk, lastMessage, !lastOk && cancelled));   // one game: its own end, as before the queue
+            if (total <= 1) nm.notify(NOTE + 1, done(lastOk, lastMessage, !lastOk && cancelled, last.titleId()));   // one game: its own end, as before the queue
             else nm.notify(NOTE + 1, queueDone(q.readyCount() == total, q.summary(), cancelAll));
         }
         BuildPipeline.changed();
@@ -1247,11 +1247,22 @@ public final class BuildService extends Service {
     /** A remote APK carries no shader tables: the game's build kit comes first (Kits), so a missing one stops the build in seconds, before anything is imported */
     private void stepKit(BuildRequest r) throws IOException {
         if (!Kits.remote()) return;
-        progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit");
-        Kits.fetch(this, r.titleId, name, (done, total) -> progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit, " + BuildLogBundle.size(done) + " of " + BuildLogBundle.size(total)), this::log);
+        boolean hasPnk = PnkStore.installedMeta(this, r.titleId) != null;
+        if (hasPnk && !Kits.manifest(this).containsKey(r.titleId)) {
+            log("build kit: " + r.titleId + " is not in the remote manifest; the installed .pnk kit builds the game");
+        } else {
+            progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit");
+            try {
+                Kits.fetch(this, r.titleId, name, (done, total) -> progress("import", percent.hold(SystemClock.elapsedRealtime()), "Getting the build kit, " + BuildLogBundle.size(done) + " of " + BuildLogBundle.size(total)), this::log);
+            } catch (IOException e) {   // an installed .pnk kit is the game's build kit when the releases have none (PnkStore.placeForPack, in the packer)
+                if (!hasPnk) throw e;
+                log("build kit: none downloaded (" + e.getMessage() + "): the installed .pnk kit of " + r.titleId + " builds the game");
+            }
+        }
         // the kits of the game's other programs (Kits.programs), now, while downloads are allowed: program n's build runs after this one in the packer's
         // process, which asks no one. One that cannot be had now is logged; that program's build gets it then, or says why it cannot
         for (String id : Kits.programs(this, r.titleId)) {
+            if (PnkStore.installedMeta(this, id) != null) { log("build kit: program " + id + ": its installed .pnk kit"); continue; }
             String program = name + " (program " + (Long.parseUnsignedLong(id, 16) & 0xF) + ", " + id + ")";
             try { Kits.fetch(this, id, program, (done, total) -> { }, this::log); }
             catch (IOException e) { log("build kit: " + program + ": not downloaded now: " + e.getMessage()); }
@@ -1377,10 +1388,16 @@ public final class BuildService extends Service {
     }
 
     /** One game's end (a queue of one, as before the queue) */
-    private Notification done(boolean ok, String message, boolean stoppedByUser) {
+    private Notification done(boolean ok, String message, boolean stoppedByUser, String titleId) {
         Notification.Builder b = new Notification.Builder(this, BuildPipeline.endChannel(nm, CHANNEL, stoppedByUser)).setSmallIcon(ok ? android.R.drawable.stat_sys_download_done : android.R.drawable.stat_notify_error)
                 .setContentTitle(ok ? name + " is ready to play" : "Building " + name + " stopped").setContentText(firstLine(message)).setStyle(new Notification.BigTextStyle().bigText(firstLine(message))).setAutoCancel(true);
         b.setContentIntent(openBuilds("history"));
+        // peanuts-native.dev (BuildConfig.NX_SITE_LINK): a failed build of a linked user offers Send report, which opens the Send sheet in the app
+        if (!ok && !stoppedByUser && dev.peanuts.app.SiteSend.can(this, dev.peanuts.app.SiteSend.uidFor(this, titleId))) {
+            Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+            if (open != null) b.addAction(new Notification.Action.Builder(null, "Send report", PendingIntent.getActivity(this, SITE_SEND,
+                    open.putExtra(dev.peanuts.app.MainActivity.SITE_SEND_BUILD, titleId).putExtra(dev.peanuts.app.MainActivity.SITE_SEND_NONCE, dev.peanuts.app.SiteSend.buildNonce(this, titleId)), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+        }
         return b.build();
     }
 
@@ -1396,6 +1413,7 @@ public final class BuildService extends Service {
     }
 
     static final int OPEN_NOW = 10, OPEN_HISTORY = 11;   // the request codes of openBuilds
+    static final int SITE_SEND = 12;   // the request code of a failed build's Send report
 
     /** A message's main text: its first line (the lines after it are the card's Details: paths, the tools' own words) */
     private static String firstLine(String m) { return m == null ? "" : m.split("\n")[0].trim(); }

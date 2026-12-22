@@ -12,7 +12,7 @@ import android.view.WindowManager;
  * screen and
  * turned as a game's window is (landscape on a phone; on a large screen, or with Screen rotation Automatic, the display as it is), so it edits the layout of
  * the screen shape a game gets (the window reaches under a display cutout, as a game's; Android's bars are the launcher's, hidden in landscape). The layout is
- * the one for all games (touch_controls pref "layout"), each change kept at once. Its Try button lets the controls be pressed and lit instead of moved.
+ * the one for all games (touch_controls pref "layout"), each change kept at once. Its Try button lets the controls be pressed as in a game instead of moved.
  * Done or Back closes it.
  */
 public final class TouchEditor extends Activity {
@@ -21,6 +21,9 @@ public final class TouchEditor extends Activity {
     static void open(Activity a) { open(a, null); }
     /** titleId: a game's page (its own layout, This game / All games along the top), or null for every game */
     static void open(Activity a, String titleId) { a.startActivity(new Intent(a, TouchEditor.class).putExtra("title_id", titleId)); }
+
+    /** Settings › Screens › Picture position: the same view, moving the picture instead of the controls */
+    static void openPicture(Activity a) { a.startActivity(new Intent(a, TouchEditor.class).putExtra("picture", true)); }
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -38,7 +41,7 @@ public final class TouchEditor extends Activity {
         controls.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {   // the editor opens once the controls are laid out for this window
             @Override public void onLayoutChange(View v, int l, int t, int r, int bm, int ol, int ot, int or, int ob) {
                 v.removeOnLayoutChangeListener(this);
-                controls.startEditLayout();
+                if (getIntent().getBooleanExtra("picture", false)) controls.startPlacePicture(); else controls.startEditLayout();
             }
         });
     }
