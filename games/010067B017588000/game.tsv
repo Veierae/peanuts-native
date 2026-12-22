@@ -1,0 +1,34 @@
+# Endless Ocean Luminous (Switch, base 1.0.0), NintendoWare Bezel Engine 2.x on NVN.
+# ---- Identity ----
+title_id	010067B017588000
+program_id	010067B017588000
+baseline	2
+
+# ---- App ----
+name	Endless Ocean Luminous
+ipa	EndlessOceanLuminous.ipa
+app_category	public.app-category.adventure-games
+
+# ---- Versions ----
+build	v0	1.0.0	main=a2fa3e8184e6d4c49f56c62e79cb58d7	subsdk0=ff0149d0b5e882b87c2f06a981302b13	sdk=3053b22935e32ddf15ef81997603e5c2
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	boot.nbinit
+zip_store	.bea:.bfstm:.opus:.metallib
+
+# ---- Memory ----
+sys_resource	0
+mem_reserve	0x100000000
+mem_alias	0x10000000
+mem_stack	0x10000000
+app_pool	0xCD500000
+
+# ---- Shader split ----
+shader_groups	/Archive/=archive
+shader_note	Endless Ocean Luminous shaders
+
+# ---- Mode ----
+depth_mode	zero
