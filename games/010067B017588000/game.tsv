@@ -33,6 +33,5 @@ shader_note	Endless Ocean Luminous shaders
 # ---- Mode ----
 depth_mode	zero
 # ---- Graphics ----
-# Bezel Engine 2.x declares read-write storage buffers on every draw across sparse virtual pools, flooding g_gw and scanning full sb_range runs in the Main Lobby (3 fps -> 29.8 fps).
-game_env	DM_VK_SB_GW=0
-game_env	DM_VK_SB_UNBOUNDED=0
+option	DM_VK_BEZEL_SSBO_FAST	Lobby & ocean speed fix	Skips per-draw RW storage buffer write tracking and full-range virtual-pool scans in the Main Lobby (3 fps -> 30 fps). Restart the game to apply.	restart
+recommend	any	option.DM_VK_BEZEL_SSBO_FAST=on
