@@ -1101,7 +1101,7 @@ uint64_t vka_gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSi
     gar_ent *e = &g_gar[(addr ^ (len << 32 | len >> 32)) * 0x9E3779B97F4A7C15ull >> 52];   // (52: the top 12 bits, 4,096 slots)
     if (e->addr == addr && e->len == len && e->sg == sg && e->vp == vp) { *buf = e->buf; *off = e->off; return e->run; }
     uint64_t run = gpu_addr_run(addr, len, buf, off);
-    if (run) *e = (gar_ent){addr, len, sg, vp, run, *buf, *off};
+    if (run) *e = (gar_ent){addr, len, sg, vp, run, *buf, *off}; else *e = (gar_ent){addr, len, sg, vp, 0, VK_NULL_HANDLE, 0};
     return run;
 }
 static uint64_t gpu_addr_run(uint64_t addr, uint64_t len, VkBuffer *buf, VkDeviceSize *off) {

@@ -1931,7 +1931,7 @@ def bea_members(d, label):
     Bezel Engine 2.9 (version 0x60000; Super Mario Party Jamboree's 949 archives, 127,203 entries) keeps the entries themselves at +0x28, back to back, each 0x48 bytes (its size is the u32 at
     'ASST' +4): an 8-byte type tag ('_G3DSHA', '_TEXDATA', …) at +0x1c and a 16-byte hash come before the data and name offsets, which are the last two u64 of the entry in both forms.
     → (path, data) of each entry"""
-    n, arr = struct.unpack_from('<QQ', d, 0x20)
+    n, _, arr = struct.unpack_from('<IIQ', d, 0x20)
     inline = d[arr:arr + 4] == b'ASST'
     zstd, o = None, arr
     for i in range(n):
